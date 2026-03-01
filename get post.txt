@@ -1,0 +1,35 @@
+1.GET http://localhost:3000/mock-test?exam=NEET
+{
+  "paperId": "V3k9aB1x2Q",
+  "exam": "NEET",
+  "duration": "180min",
+  "sections": {
+    "Physics": [
+      {
+        "id": "M8zP0rQk1n",
+        "section": "Physics",
+        "question": "A body moves with constant acceleration 2 m/s^2 starting from rest. Its velocity after 5 s is?",
+        "options": ["2 m/s", "5 m/s", "10 m/s", "20 m/s"],
+        "difficulty": "easy",
+        "marks": 4,
+        "negativeMarks": 1
+      }
+    ],
+    "Chemistry": [ /* ... */ ],
+    "Biology": [ /* ... */ ]
+  },
+  "totalQuestions": 30,
+  "createdAt": "2025-09-21T10:50:00.000Z"
+}
+2.POST http://localhost:3000/mock-test/submit
+{
+  "paperId": "<paperId from GET>",
+  "exam": "NEET",
+  "startedAt": "2025-09-21T08:00:00.000Z",
+  "finishedAt": "2025-09-21T10:45:00.000Z",
+  "answers": {
+    "<QUESTION_ID_1>": 2,
+    "<QUESTION_ID_2>": 1
+  }
+}
+3.

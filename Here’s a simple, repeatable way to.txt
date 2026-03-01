@@ -1,0 +1,127 @@
+Here’s a simple, repeatable way to run everything by yourself on Windows.
+
+Prerequisites
+
+Node.js 18+ installed
+Java JRE 11+ (you have it)
+Internet for npm install
+Project files to know
+
+package.json
+ scripts
+firebase.json
+ Firestore emulator config
+src/server.js
+ Express API
+src/firebase.js
+ Firebase Admin init (auto-uses emulator)
+scripts/seed.js
+ seed script
+data/questions.json
+ sample questions
+.env.example
+ template env file
+One-time install
+
+Open Terminal in the project folder
+Path: c:\Users\abhij\OneDrive\Desktop\mm3
+Install dependencies
+powershell
+npm install
+Create a local env file
+powershell
+Copy-Item .env.example .env
+How to run each time You need two terminals: one for the Firestore emulator, one for the API.
+
+Terminal 1 — Start Firestore Emulator
+
+powershell
+npx firebase emulators:start --only firestore --project mock-tests
+Firestore runs at 127.0.0.1:8080
+Emulator UI at http://127.0.0.1:4000
+Terminal 2 — Seed questions (first run or whenever you change data)
+
+powershell
+npm run seed
+Output should end with “Seed complete.”
+
+Terminal 2 — Start the API
+
+powershell
+npm run start
+You should see:
+
+Mock Test API running on http://localhost:3000
+How to test Option A: PowerShell commands
+
+Fetch a mock paper
+powershell
+Invoke-RestMethod 'http://localhost:3000/mock-test?exam=NEET' | ConvertTo-Json -Depth 6
+Submit answers (replace placeholders with your ids)
+powershell
+# 1) Get a paper to copy the paperId and question ids
+$paper = Invoke-RestMethod 'http://localhost:3000/mock-test?exam=NEET'
+
+# 2) Build an answers map. Use 0-based option indices.
+$answers = @{
+  '<QUESTION_ID_1>' = 1
+  '<QUESTION_ID_2>' = 0
+}
+
+# 3) Build request body
+$body = [pscustomobject]@{
+  paperId    = $paper.paperId
+  exam       = 'NEET'
+  startedAt  = (Get-Date).AddMinutes(-165).ToString('o')
+  finishedAt = (Get-Date).ToString('o')
+  answers    = $answers
+} | ConvertTo-Json -Depth 10
+
+# 4) Submit
+Invoke-RestMethod 'http://localhost:3000/mock-test/submit' -Method Post -Body $body -ContentType 'application/json' | ConvertTo-Json -Depth 6
+Option B: Postman
+
+GET http://localhost:3000/mock-test?exam=NEET
+POST http://localhost:3000/mock-test/submit
+Headers: Content-Type: application/json
+Body (raw JSON):
+json
+{
+  "paperId": "<COPY_FROM_GET>",
+  "exam": "NEET",
+  "startedAt": "2025-09-21T08:00:00.000Z",
+  "finishedAt": "2025-09-21T10:45:00.000Z",
+  "answers": {
+    "<QUESTION_ID_1>": 1,
+    "<QUESTION_ID_2>": 0
+  }
+}
+Optional: quick demo script
+
+Run:
+powershell
+node scripts/demo-submit-one.js
+It fetches a paper, picks the first Physics question, submits answer index 1, and prints the result.
+
+Where to see saved data
+
+Open Emulator UI: http://127.0.0.1:4000
+Collections:
+questions (seeded)
+papers (served papers metadata)
+progress (your submissions)
+Stopping things
+
+Stop API: in its terminal, press Ctrl + C
+Stop Emulator: in its terminal, press Ctrl + C
+Troubleshooting
+
+Ports busy:
+API uses 3000. To find and stop process:
+powershell
+netstat -ano | Select-String ":3000"
+Stop-Process -Id <PID> -Force
+Emulator crash or auth error:
+Ensure emulator started first
+Re-run npm run seed
+Our src/firebase.js defaults to emulator host and sets projectId mock-tests, so no extra auth needed locally.
